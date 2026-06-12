@@ -15,6 +15,8 @@ export default async function Home() {
     void api.post.getLatest.prefetch();
   }
 
+  console.log("Session on page:", session);
+
   return (
     <HydrateClient>
       <main className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-[#2e026d] to-[#15162c] text-white">
@@ -57,6 +59,7 @@ export default async function Home() {
               </p>
               {!session ? (
                 <form>
+                  {/* LOGIN WITH GITHUB */}
                   <button
                     className="rounded-full bg-white/10 px-10 py-3 font-semibold no-underline transition hover:bg-white/20"
                     formAction={async () => {
@@ -74,6 +77,26 @@ export default async function Home() {
                     }}
                   >
                     Sign in with Github
+                  </button>
+
+                  {/* LOGIN WITH GOOGLE */}
+                  <button
+                    className="rounded-full bg-white/10 px-10 py-3 font-semibold no-underline transition hover:bg-white/20"
+                    formAction={async () => {
+                      "use server";
+                      const res = await auth.api.signInSocial({
+                        body: {
+                          provider: "google",
+                          callbackURL: "/",
+                        },
+                      });
+                      if (!res.url) {
+                        throw new Error("No URL returned from signInSocial");
+                      }
+                      redirect(res.url);
+                    }}
+                  >
+                    Sign in with Google
                   </button>
                 </form>
               ) : (
